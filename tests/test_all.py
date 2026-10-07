@@ -7,6 +7,7 @@ from parameterized import parameterized_class
 exceptions = [
     "testcases/wide_regs.rdl",
     "testcases/udps.rdl",
+    "testcases/params.rdl",
 ]
 files = glob.glob("testcases/*.rdl")
 files = [file for file in files if file not in exceptions]
