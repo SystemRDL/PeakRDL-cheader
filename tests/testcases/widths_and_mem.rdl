@@ -63,6 +63,7 @@ addrmap top {
     rf1 #(.WIDTH(64)) rf1_64;
     rf1 #(.WIDTH(8)) rf1_8_again;
 
+    external mem_empty #(.WIDTH(4)) mem_empty_4;
     external mem_empty #(.WIDTH(8)) mem_empty_8;
     external mem_empty #(.WIDTH(16)) mem_empty_16;
     external mem_empty #(.WIDTH(32)) mem_empty_32;
