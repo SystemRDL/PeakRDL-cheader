@@ -247,7 +247,7 @@ class HeaderGenerator(RDLListener):
         self.write("typedef struct __attribute__ ((__packed__)) {\n")
         self.push_indent()
 
-        width = utils.roundup_pow2(node.get_property("memwidth"))
+        width = utils.roundup_pow2(max(node.get_property("memwidth"), 8))
         if width > 64:
             n_subwords = width // self.ds.wide_reg_subword_size
             self.write(f"uint{self.ds.wide_reg_subword_size}_t mem[{node.get_property('mementries')}][{n_subwords}];\n")
