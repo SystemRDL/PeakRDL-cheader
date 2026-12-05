@@ -1,0 +1,10 @@
+addrmap top {
+    external mem {
+        memwidth = 32;
+        mementries = 2;
+        sw = rw;
+    } data[2] @ 0 += 0x10;
+    reg {
+        field { sw = rw; hw = r; } value[31:0];
+    } control @ 0x20;
+};
