@@ -254,6 +254,12 @@ class HeaderGenerator(RDLListener):
         else:
             self.write(f"uint{width}_t mem[{node.get_property('mementries')}];\n")
 
+        if node.is_array:
+            assert node.array_stride is not None
+            padding = node.array_stride - node.size
+            if padding:
+                self.write_byte_padding(node.size, padding)
+
         self.pop_indent()
         self.write(f"}} {struct_name};\n")
 
