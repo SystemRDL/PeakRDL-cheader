@@ -85,6 +85,11 @@ class HeaderGenerator(RDLListener):
     def get_friendly_name(self, node: Node) -> str:
         return utils.get_friendly_name(self.ds, self.root_node, node)
 
+    def get_field_bit_offset(self, field: FieldNode) -> int:
+        if field.parent.is_msb0_order:
+            return field.parent.get_property('regwidth') - 1 - field.high
+        return field.low
+
     def write_bitfields(self, grp_name: str, regwidth: int, fields: List[FieldNode]) -> None:
         if not fields:
             return
@@ -99,13 +104,15 @@ class HeaderGenerator(RDLListener):
         self.write("struct __attribute__ ((__packed__)) {\n")
         self.push_indent()
 
+        fields = sorted(fields, key=self.get_field_bit_offset)
         if self.ds.bitfield_order_ltoh:
             # Bits are packed in struct LSb --> MSb
             current_offset = 0
             for field in fields:
-                if field.low > current_offset:
-                    self.write(f"uint{regwidth}_t :{field.low - current_offset:d};\n")
-                    current_offset = field.low
+                low = self.get_field_bit_offset(field)
+                if low > current_offset:
+                    self.write(f"uint{regwidth}_t :{low - current_offset:d};\n")
+                    current_offset = low
                 self.write(f"uint{regwidth}_t {kwf(field.inst_name)} :{field.width:d};\n")
                 current_offset += field.width
 
@@ -115,9 +122,10 @@ class HeaderGenerator(RDLListener):
             # Bits are packed in struct MSb --> LSb
             current_offset = regwidth - 1
             for field in reversed(fields):
-                if field.high < current_offset:
-                    self.write(f"uint{regwidth}_t :{current_offset - field.high:d};\n")
-                    current_offset = field.high
+                high = self.get_field_bit_offset(field) + field.width - 1
+                if high < current_offset:
+                    self.write(f"uint{regwidth}_t :{current_offset - high:d};\n")
+                    current_offset = high
                 self.write(f"uint{regwidth}_t {kwf(field.inst_name)} :{field.width:d};\n")
                 current_offset -= field.width
 
@@ -139,9 +147,10 @@ class HeaderGenerator(RDLListener):
         for field in node.fields():
             field_prefix = prefix + "__" + field.inst_name.upper()
 
-            bm = ((1 << field.width) - 1) << field.low
+            bp = self.get_field_bit_offset(field)
+            bm = ((1 << field.width) - 1) << bp
             self.write(f"#define {field_prefix}_bm {bm:#x}\n")
-            self.write(f"#define {field_prefix}_bp {field.low:d}\n")
+            self.write(f"#define {field_prefix}_bp {bp:d}\n")
             self.write(f"#define {field_prefix}_bw {field.width:d}\n")
 
             intwidth = field.get_property('intwidth')

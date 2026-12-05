@@ -1,0 +1,28 @@
+addrmap msb0 {
+    msb0 = true;
+    default regwidth = 8;
+    default sw = rw;
+    default hw = r;
+
+    reg {
+        field { reset = 4'ha; } value[0:3];
+    } control;
+
+    reg {
+        field {} upper[1:2];
+        field {} lower[5:5];
+    } gapped;
+
+    reg {
+        field { sw = r; } read_value[0:3];
+        field { sw = w; } write_value[0:3];
+        field {} flag[7:7];
+    } overlap;
+
+    addrmap {
+        lsb0 = true;
+        reg {
+            field {} value[7:4];
+        } control;
+    } lsb0_control;
+};
