@@ -1,7 +1,7 @@
-from typing import Optional, List
+from typing import Optional, List, Union
 
 from systemrdl.walker import RDLListener, RDLWalker, WalkerAction
-from systemrdl.node import AddrmapNode, RegNode, AddressableNode
+from systemrdl.node import AddrmapNode, RegfileNode, RegNode, AddressableNode
 
 from .design_state import DesignState
 
@@ -14,7 +14,7 @@ class DesignScanner(RDLListener):
         self.prev_reg_stack = []
 
     @property
-    def top_node(self) -> AddrmapNode:
+    def top_node(self) -> Union[AddrmapNode, RegfileNode]:
         return self.ds.top_node
 
     def run(self) -> None:

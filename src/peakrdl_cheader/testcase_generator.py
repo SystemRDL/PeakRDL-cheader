@@ -55,8 +55,8 @@ class OffsetTestsGenerator(RDLListener):
 
         f.write("static void test_offsets(void){\n")
         self.push_indent()
-        for node in top_nodes:
-            node.zero_lineage_index()
+        for top_node in top_nodes:
+            node = utils.get_base_element(top_node)
             self.root_node = node
             self.root_struct_name = utils.get_struct_name(self.ds, node, node)
             RDLWalker(unroll=True).walk(node, self)

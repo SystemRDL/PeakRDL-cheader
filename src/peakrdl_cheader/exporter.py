@@ -8,12 +8,13 @@ from .header_generator import HeaderGenerator
 from .testcase_generator import TestcaseGenerator
 
 class CHeaderExporter:
-    def export(self, node: Union[RootNode, AddrmapNode], path: str, **kwargs: Any) -> None:
+    def export(self, node: Union[RootNode, AddrmapNode, RegfileNode], path: str, **kwargs: Any) -> None:
         """
         Parameters
         ----------
-        node: AddrmapNode
-            Top-level SystemRDL node to export.
+        node: RootNode, AddrmapNode, or RegfileNode
+            Elaborated design, address map, or register file to export. Only
+            the selected subtree is included in the header.
         path: str
             Output header file path
         std: CStandard
@@ -55,6 +56,7 @@ class CHeaderExporter:
             Generate a testcase C file
         """
         # If it is the root node, skip to top addrmap
+        top_node: Union[AddrmapNode, RegfileNode]
         if isinstance(node, RootNode):
             top_node = node.top
         else:

@@ -45,9 +45,9 @@ class HeaderGenerator(RDLListener):
             if self.ds.instantiate:
                 f.write("\n// Instances\n")
                 for node in top_nodes:
-                    addr = node.raw_absolute_address + self.ds.inst_offset
+                    addr = utils.get_base_element(node).absolute_address + self.ds.inst_offset
                     type_name = utils.get_struct_name(self.ds, node, node)
-                    if node.array_dimensions:
+                    if node.array_dimensions and node.current_idx is None:
                         if len(node.array_dimensions) > 1:
                             node.env.msg.fatal(
                                 f"C header generator does not support instance defines for multi-dimensional arrays: {node.inst_name}{node.array_dimensions}",

@@ -1,7 +1,20 @@
-from typing import Union
+from copy import deepcopy
+from typing import TypeVar, Union
 
 from systemrdl.node import AddressableNode, AddrmapNode, Node, MemNode, RegfileNode
 from .design_state import DesignState
+
+_AddressableT = TypeVar("_AddressableT", bound=AddressableNode)
+
+def get_base_element(node: _AddressableT) -> _AddressableT:
+    """Resolve unindexed arrays to their first element on a copy of the overlay."""
+    base = deepcopy(node)
+    ancestor: Union[Node, None] = base
+    while isinstance(ancestor, AddressableNode):
+        if ancestor.array_dimensions and ancestor.current_idx is None:
+            ancestor.current_idx = [0] * len(ancestor.array_dimensions)
+        ancestor = ancestor.parent
+    return base
 
 def get_node_prefix(ds: DesignState, root_node: Union[AddrmapNode, MemNode, RegfileNode], node: AddressableNode) -> str:
     if ds.reuse_typedefs:

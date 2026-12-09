@@ -1,13 +1,13 @@
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Union
 import os
 
 import jinja2 as jj
-from systemrdl.node import AddrmapNode
+from systemrdl.node import AddrmapNode, RegfileNode
 
 from .c_standards import CStandard
 
 class DesignState:
-    def __init__(self, top_node: AddrmapNode, kwargs: Any) -> None:
+    def __init__(self, top_node: Union[AddrmapNode, RegfileNode], kwargs: Any) -> None:
         loader = jj.FileSystemLoader(os.path.join(os.path.dirname(__file__), "templates"))
         self.jj_env = jj.Environment(
             loader=loader,
